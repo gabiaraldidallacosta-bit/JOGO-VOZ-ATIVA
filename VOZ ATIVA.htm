@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>VOZ ATIVA — Comunicação e Relações</title>
+
+<style>
+
+:root{
+    --bg:#eef2ff;
+    --card:#ffffff;
+    --primary:#6c5ce7;
+    --primary-dark:#5748db;
+    --text:#2d3436;
+    --soft:#636e72;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(180deg,#eef2ff,#f8f9ff);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:var(--text);
+}
+
+#game{
+    width:100%;
+    max-width:650px;
+    min-height:100vh;
+    background:var(--card);
+    display:flex;
+    flex-direction:column;
+}
+
+.screen{
+    display:none;
+    flex-direction:column;
+    padding:18px;
+    min-height:100vh;
+    animation:fade .3s ease;
+}
+
+.screen.active{
+    display:flex;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.center{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+
+.big-icon{
+    font-size:72px;
+    margin-bottom:14px;
+}
+
+h1{
+    color:var(--primary);
+}
+
+.subtitle{
+    margin-top:10px;
+    color:var(--soft);
+    line-height:1.6;
+}
+
+.box{
+    margin-top:24px;
+    background:#f5f6ff;
+    border-left:5px solid var(--primary);
+    border-radius:18px;
+    padding:18px;
+    line-height:1.7;
+    text-align:left;
+}
+
+.btn{
+    border:none;
+    border-radius:18px;
+    padding:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.btn-main{
+    background:var(--primary);
+    color:white;
+    margin-top:22px;
+}
+
+.btn-main:hover{
+    background:var(--primary-dark);
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+}
+
+.episode{
+    color:var(--soft);
+    font-size:.9rem;
+}
+
+.progress{
+    width:100%;
+    height:10px;
+    background:#dfe6e9;
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:18px;
+}
+
+.progress-fill{
+    height:100%;
+    width:0%;
+    background:var(--primary);
+    transition:.4s;
+}
+
+.stats{
+    background:#f8f9ff;
+    padding:18px;
+    border-radius:20px;
+    margin-bottom:22px;
+}
+
+.stat{
+    margin-bottom:16px;
+}
+
+.stat:last-child{
+    margin-bottom:0;
+}
+
+.stat-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+    font-size:.9rem;
+    font-weight:600;
+}
+
+.stat small{
+    display:block;
+    color:var(--soft);
+    font-size:.78rem;
+    margin-top:2px;
+    font-weight:400;
+}
+
+.bar{
+    width:100%;
+    height:11px;
+    background:#dfe6e9;
+    border-radius:999px;
+    overflow:hidden;
+}
+
+.fill{
+    height:100%;
+    transition:.4s;
+}
+
+#emotionFill{
+    background:#6c5ce7;
+}
+
+#relationFill{
+    background:#00b894;
+}
+
+#efficacyFill{
+    background:#0984e3;
+}
+
+#tensionFill{
+    background:#fd79a8;
+}
+
+.character{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:18px;
+}
+
+.avatar{
+    width:72px;
+    height:72px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#6c5ce7,#a29bfe);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:2rem;
+    color:white;
+    flex-shrink:0;
+}
+
+.character-info p{
+    color:var(--soft);
+}
+
+.dialogue{
+    background:#f5f6ff;
+    border-left:5px solid var(--primary);
+    padding:18px;
+    border-radius:18px;
+    line-height:1.8;
+    margin-bottom:16px;
+}
+
+.thought{
+    background:#fff8e8;
+    border:1px solid #ffeaa7;
+    border-radius:18px;
+    padding:16px;
+    line-height:1.7;
+    margin-bottom:20px;
+}
+
+.options{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+.option{
+    border:2px solid #ececec;
+    background:white;
+    border-radius:18px;
+    padding:16px;
+    text-align:left;
+    cursor:pointer;
+    transition:.2s;
+    font-size:.95rem;
+    line-height:1.6;
+}
+
+.option:hover{
+    border-color:var(--primary);
+    transform:translateY(-2px);
+}
+
+.feedback{
+    display:none;
+    margin-top:20px;
+    background:#f5f6ff;
+    border-radius:18px;
+    padding:18px;
+    line-height:1.8;
+}
+
+.feedback h3{
+    margin-bottom:8px;
+}
+
+.result-card{
+    width:100%;
+    background:#f5f6ff;
+    border-radius:24px;
+    padding:24px;
+    line-height:1.8;
+    margin-top:20px;
+}
+
+#finalStats{
+    margin-top:18px;
+}
+
+.final-item{
+    margin-bottom:10px;
+}
+
+@media(max-width:600px){
+
+    .dialogue,
+    .thought,
+    .option{
+        font-size:.96rem;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<!-- START -->
+<div id="startScreen" class="screen active">
+
+<div class="center">
+
+<div class="big-icon">💬</div>
+
+<h1>VOZ ATIVA</h1>
+
+<div class="subtitle">
+Um jogo narrativo sobre emoções,
+limites e formas de comunicação.
+</div>
+
+<div class="box">
+
+<strong>Como funciona:</strong><br><br>
+
+• Cada escolha gera consequências emocionais.<br>
+• Não existe resposta perfeita.<br>
+• O objetivo é refletir sobre formas de lidar com conflitos.<br>
+• As reflexões foram inspiradas em estudos sobre relações interpessoais, comunicação e regulação emocional.
+
+</div>
+
+<button id="startBtn" class="btn btn-main">
+COMEÇAR
+</button>
+
+</div>
+
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="screen">
+
+<div class="top">
+
+<div id="episode" class="episode"></div>
+
+<div>Jornada emocional</div>
+
+</div>
+
+<div class="progress">
+<div id="progressFill" class="progress-fill"></div>
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<div class="stat-top">
+<div>
+Autorregulação emocional
+<small>Capacidade de lidar com emoções sob pressão</small>
+</div>
+<span id="emotionText">50</span>
+</div>
+<div class="bar">
+<div id="emotionFill" class="fill" style="width:50%"></div>
+</div>
+</div>
+
+<div class="stat">
+<div class="stat-top">
+<div>
+Qualidade das relações
+<small>Impacto nas interações sociais</small>
+</div>
+<span id="relationText">50</span>
+</div>
+<div class="bar">
+<div id="relationFill" class="fill" style="width:50%"></div>
+</div>
+</div>
+
+<div class="stat">
+<div class="stat-top">
+<div>
+Autoeficácia social
+<small>Sensação de capacidade para se expressar e agir</small>
+</div>
+<span id="efficacyText">50</span>
+</div>
+<div class="bar">
+<div id="efficacyFill" class="fill" style="width:50%"></div>
+</div>
+</div>
+
+<div class="stat">
+<div class="stat-top">
+<div>
+Tensão emocional
+<small>Nível de sobrecarga emocional percebida</small>
+</div>
+<span id="tensionText">30</span>
+</div>
+<div class="bar">
+<div id="tensionFill" class="fill" style="width:30%"></div>
+</div>
+</div>
+
+</div>
+
+<div class="character">
+<div id="avatar" class="avatar">🧑</div>
+
+<div class="character-info">
+<h2 id="characterName"></h2>
+<p id="characterRole"></p>
+</div>
+</div>
+
+<div id="dialogue" class="dialogue"></div>
+
+<div id="thought" class="thought"></div>
+
+<div id="options" class="options"></div>
+
+<div id="feedback" class="feedback"></div>
+
+<button id="nextBtn" class="btn btn-main" style="display:none;">
+CONTINUAR
+</button>
+
+</div>
+
+<!-- RESULT -->
+<div id="resultScreen" class="screen">
+
+<div class="center">
+
+<h1>Fim da Jornada</h1>
+
+<div class="result-card">
+
+<h2 id="endingTitle"></h2>
+
+<p id="endingText" style="margin-top:16px;"></p>
+
+<div id="finalStats"></div>
+
+</div>
+
+<button class="btn btn-main" onclick="location.reload()">
+JOGAR NOVAMENTE
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const gameState = {
+current:0,
+
+scores:{
+emotion:50,
+relations:50,
+efficacy:50,
+tension:30
+}
+};
+
+const scenes = [
+
+{
+character:'Alex',
+role:'Amigo próximo',
+avatar:'🧑‍🎤',
+dialogue:'Durante uma conversa em grupo, Alex faz uma piada sobre uma insegurança sua. Algumas pessoas riem imediatamente.',
+thought:'Você sente desconforto e percebe vontade de reagir impulsivamente.',
+options:[
+{
+text:'Explicar com calma que aquilo ultrapassou um limite importante para você.',
+consequence:'Alex percebe que a situação teve impacto emocional.',
+reflection:'Expressar desconfortos com clareza favorece relações mais transparentes.',
+effects:{emotion:15,relations:-2,efficacy:14,tension:4}
+},
+{
+text:'Responder imediatamente com outra ofensa.',
+consequence:'A conversa vira uma disputa de ataques.',
+reflection:'Reações impulsivas dificultam escuta e compreensão.',
+effects:{emotion:-10,relations:-18,efficacy:2,tension:22}
+},
+{
+text:'Fingir que aquilo não incomodou você.',
+consequence:'O grupo continua conversando normalmente.',
+reflection:'Esconder emoções pode aumentar desgaste emocional interno.',
+effects:{emotion:-12,relations:4,efficacy:-10,tension:12}
+}
+]
+},
+
+{
+character:'Família',
+role:'Casa',
+avatar:'🏠',
+dialogue:'Você percebe que alguém da família entrou no seu quarto sem pedir permissão.',
+thought:'Parte de você entende a intenção da pessoa, mas outra parte sente invasão de privacidade.',
+options:[
+{
+text:'Conversar de forma respeitosa sobre a importância do seu espaço.',
+consequence:'A conversa termina mais tranquila.',
+reflection:'Limites bem comunicados ajudam na confiança.',
+effects:{emotion:14,relations:2,efficacy:15,tension:-6}
+},
+{
+text:'Explodir dizendo que ninguém respeita você.',
+consequence:'A situação vira discussão.',
+reflection:'Emoções intensas podem fazer a mensagem se perder.',
+effects:{emotion:-10,relations:-10,efficacy:3,tension:20}
+},
+{
+text:'Não comentar nada para evitar conflito.',
+consequence:'Você continua desconfortável.',
+reflection:'Necessidades não expressas permanecem emocionalmente ativas.',
+effects:{emotion:-12,relations:0,efficacy:-12,tension:10}
+}
+]
+},
+
+{
+character:'Grupo',
+role:'Amigos',
+avatar:'👥',
+dialogue:'Durante uma conversa, algumas pessoas começam a debochar repetidamente de alguém ausente.',
+thought:'Você sente desconforto, mas teme se tornar alvo caso intervenha.',
+options:[
+{
+text:'Tentar mudar o rumo da conversa de forma respeitosa.',
+consequence:'O clima muda aos poucos.',
+reflection:'Pequenas intervenções podem influenciar o comportamento coletivo.',
+effects:{emotion:12,relations:-2,efficacy:14,tension:5}
+},
+{
+text:'Criticar agressivamente todos do grupo.',
+consequence:'As pessoas entram em defensiva.',
+reflection:'Ataques diretos reduzem abertura para reflexão.',
+effects:{emotion:-10,relations:-16,efficacy:0,tension:18}
+},
+{
+text:'Ficar em silêncio para evitar desconforto.',
+consequence:'A conversa continua normalmente.',
+reflection:'Ignorar situações conflitantes pode aumentar tensão interna.',
+effects:{emotion:-10,relations:3,efficacy:-12,tension:10}
+}
+]
+},
+
+{
+character:'Colega',
+role:'Convivência',
+avatar:'📚',
+dialogue:'Um colega devolve seus materiais danificados após pegá-los emprestados.',
+thought:'Você sente que seus limites não estão sendo considerados.',
+options:[
+{
+text:'Explicar que gostaria de mais cuidado com suas coisas.',
+consequence:'O colega percebe melhor seu desconforto.',
+reflection:'Comunicação objetiva aumenta relações equilibradas.',
+effects:{emotion:14,relations:0,efficacy:15,tension:-4}
+},
+{
+text:'Começar a agir com indiretas e afastamento.',
+consequence:'O clima entre vocês fica estranho.',
+reflection:'Mensagens indiretas raramente resolvem conflitos.',
+effects:{emotion:-8,relations:-10,efficacy:-2,tension:10}
+},
+{
+text:'Continuar emprestando sem falar nada.',
+consequence:'O comportamento continua acontecendo.',
+reflection:'Limites não comunicados podem ser ignorados.',
+effects:{emotion:-12,relations:4,efficacy:-12,tension:12}
+}
+]
+},
+
+{
+character:'Internet',
+role:'Redes sociais',
+avatar:'📱',
+dialogue:'Você recebe comentários provocativos em uma publicação importante para você.',
+thought:'Você sente vontade de responder imediatamente.',
+options:[
+{
+text:'Responder apenas comentários respeitosos.',
+consequence:'A situação perde força com o tempo.',
+reflection:'Selecionar conflitos reduz desgaste emocional.',
+effects:{emotion:15,relations:4,efficacy:12,tension:-6}
+},
+{
+text:'Entrar em discussão pública tentando provar que está certo.',
+consequence:'A discussão cresce rapidamente.',
+reflection:'Conflitos públicos tendem a escalar.',
+effects:{emotion:-10,relations:-12,efficacy:2,tension:20}
+},
+{
+text:'Apagar a publicação imediatamente.',
+consequence:'Você sente alívio momentâneo.',
+reflection:'Evitar desconfortos pode reduzir autenticidade.',
+effects:{emotion:-10,relations:0,efficacy:-12,tension:8}
+}
+]
+},
+
+{
+character:'Treinador',
+role:'Esporte',
+avatar:'⚽',
+dialogue:'Durante uma atividade em grupo, você recebe críticas duras na frente de outras pessoas.',
+thought:'Você sente vergonha e raiva ao mesmo tempo.',
+options:[
+{
+text:'Conversar depois em um momento mais calmo.',
+consequence:'A conversa se torna mais produtiva.',
+reflection:'Conversas privadas favorecem escuta.',
+effects:{emotion:15,relations:0,efficacy:14,tension:-5}
+},
+{
+text:'Responder de forma agressiva na frente de todos.',
+consequence:'A situação vira confronto público.',
+reflection:'Reações intensas dificultam diálogo.',
+effects:{emotion:-12,relations:-10,efficacy:0,tension:20}
+},
+{
+text:'Aceitar tudo em silêncio.',
+consequence:'Você perde motivação.',
+reflection:'Silenciar desconfortos afeta autoconfiança.',
+effects:{emotion:-10,relations:0,efficacy:-12,tension:10}
+}
+]
+},
+
+{
+character:'Família',
+role:'Jantar',
+avatar:'🍽️',
+dialogue:'Durante um jantar, um familiar faz comentários insistentes sobre suas escolhas pessoais.',
+thought:'Você não quer transformar o momento em discussão.',
+options:[
+{
+text:'Dizer calmamente que prefere não falar sobre isso.',
+consequence:'O assunto muda depois de alguns instantes.',
+reflection:'Limites respeitosos preservam relações.',
+effects:{emotion:16,relations:0,efficacy:15,tension:-6}
+},
+{
+text:'Responder criticando a pessoa também.',
+consequence:'O jantar fica desconfortável.',
+reflection:'Retribuir ataques amplia conflitos.',
+effects:{emotion:-10,relations:-15,efficacy:2,tension:18}
+},
+{
+text:'Fingir que não se incomodou.',
+consequence:'Os comentários continuam.',
+reflection:'Desconfortos não comunicados permanecem.',
+effects:{emotion:-10,relations:0,efficacy:-12,tension:10}
+}
+]
+},
+
+{
+character:'Alex',
+role:'Conversa final',
+avatar:'🪞',
+dialogue:'Alex percebe que você está mais distante nas últimas semanas e pergunta se aconteceu algo.',
+thought:'Você sente dificuldade para organizar tudo o que vem sentindo.',
+options:[
+{
+text:'Falar honestamente sobre suas emoções.',
+consequence:'A conversa fortalece a amizade.',
+reflection:'Compartilhar emoções favorece vínculos mais profundos.',
+effects:{emotion:20,relations:10,efficacy:20,tension:-10}
+},
+{
+text:'Responder com ironia para evitar vulnerabilidade.',
+consequence:'Alex se fecha emocionalmente.',
+reflection:'Estratégias defensivas dificultam proximidade.',
+effects:{emotion:-6,relations:-15,efficacy:-2,tension:10}
+},
+{
+text:'Dizer que está tudo bem e mudar de assunto.',
+consequence:'A conversa permanece superficial.',
+reflection:'Evitar vulnerabilidade reduz conexão genuína.',
+effects:{emotion:-10,relations:5,efficacy:-10,tension:8}
+}
+]
+}
+
+];
+
+function shuffleArray(array){
+
+for(let i=array.length-1;i>0;i--){
+
+const j=Math.floor(Math.random()*(i+1));
+
+[array[i],array[j]]=[array[j],array[i]];
+
+}
+
+return array;
+
+}
+
+function changeScreen(hide,show){
+
+document.getElementById(hide).classList.remove('active');
+document.getElementById(show).classList.add('active');
+
+}
+
+document.getElementById('startBtn')
+.addEventListener('click',startGame);
+
+function startGame(){
+
+changeScreen('startScreen','gameScreen');
+
+renderScene();
+
+}
+
+function renderScene(){
+
+const scene=scenes[gameState.current];
+
+document.getElementById('episode').innerText=
+`EPISÓDIO ${gameState.current+1} DE ${scenes.length}`;
+
+document.getElementById('characterName').innerText=
+scene.character;
+
+document.getElementById('characterRole').innerText=
+scene.role;
+
+document.getElementById('avatar').innerText=
+scene.avatar;
+
+document.getElementById('dialogue').innerText=
+scene.dialogue;
+
+document.getElementById('thought').innerText=
+scene.thought;
+
+const progress=
+(gameState.current/scenes.length)*100;
+
+document.getElementById('progressFill').style.width=
+progress+'%';
+
+const options=document.getElementById('options');
+
+options.innerHTML='';
+
+document.getElementById('feedback').style.display='none';
+
+document.getElementById('nextBtn').style.display='none';
+
+const shuffledOptions = shuffleArray([...scene.options]);
+
+shuffledOptions.forEach((option)=>{
+
+const btn=document.createElement('button');
+
+btn.className='option';
+
+btn.innerHTML=option.text;
+
+btn.addEventListener('click',()=>selectOption(option));
+
+options.appendChild(btn);
+
+});
+
+updateStats();
+
+}
+
+function selectOption(option){
+
+applyEffects(option.effects);
+
+const feedback=document.getElementById('feedback');
+
+feedback.style.display='block';
+
+feedback.innerHTML=`
+
+<h3>Consequência</h3>
+<p>${option.consequence}</p>
+
+<br>
+
+<h3>Reflexão</h3>
+<p>${option.reflection}</p>
+
+`;
+
+document.querySelectorAll('.option').forEach(btn=>{
+
+btn.disabled=true;
+btn.style.opacity=.7;
+
+});
+
+document.getElementById('nextBtn').style.display='block';
+
+window.scrollTo({
+top:document.body.scrollHeight,
+behavior:'smooth'
+});
+
+}
+
+document.getElementById('nextBtn')
+.addEventListener('click',nextScene);
+
+function nextScene(){
+
+gameState.current++;
+
+if(gameState.current>=scenes.length){
+
+finishGame();
+return;
+
+}
+
+renderScene();
+
+window.scrollTo({
+top:0,
+behavior:'smooth'
+});
+
+}
+
+function applyEffects(effects){
+
+for(let key in effects){
+
+gameState.scores[key]+=effects[key];
+
+if(gameState.scores[key]>100)
+gameState.scores[key]=100;
+
+if(gameState.scores[key]<0)
+gameState.scores[key]=0;
+
+}
+
+updateStats();
+
+}
+
+function updateStats(){
+
+setBar('emotion',gameState.scores.emotion);
+setBar('relation',gameState.scores.relations);
+setBar('efficacy',gameState.scores.efficacy);
+setBar('tension',gameState.scores.tension);
+
+}
+
+function setBar(name,value){
+
+const bars={
+emotion:'emotionFill',
+relation:'relationFill',
+efficacy:'efficacyFill',
+tension:'tensionFill'
+};
+
+const texts={
+emotion:'emotionText',
+relation:'relationText',
+efficacy:'efficacyText',
+tension:'tensionText'
+};
+
+document.getElementById(bars[name]).style.width=
+value+'%';
+
+document.getElementById(texts[name]).innerText=
+value;
+
+}
+
+function finishGame(){
+
+changeScreen('gameScreen','resultScreen');
+
+let finalMessage='';
+
+if(gameState.scores.efficacy>=70){
+
+finalMessage=
+'Ao longo da jornada, suas escolhas indicaram maior capacidade de expressão emocional, comunicação de limites e posicionamento em situações difíceis.';
+
+}
+
+else if(gameState.scores.tension>=70){
+
+finalMessage=
+'As situações vividas ao longo da jornada aumentaram significativamente a sobrecarga emocional percebida.';
+
+}
+
+else{
+
+finalMessage=
+'Suas escolhas mostraram diferentes formas de lidar com emoções e relações sociais.';
+
+}
+
+document.getElementById('endingTitle').innerText=
+'Reflexão Final';
+
+document.getElementById('endingText').innerText=
+finalMessage;
+
+document.getElementById('finalStats').innerHTML=`
+
+<div class="final-item">
+💜 Autorregulação emocional:
+${gameState.scores.emotion}
+</div>
+
+<div class="final-item">
+🤝 Qualidade das relações:
+${gameState.scores.relations}
+</div>
+
+<div class="final-item">
+🔵 Autoeficácia social:
+${gameState.scores.efficacy}
+</div>
+
+<div class="final-item">
+🌡️ Tensão emocional:
+${gameState.scores.tension}
+</div>
+
+`;
+
+}
+
+</script>
+
+</body>
+</html>
